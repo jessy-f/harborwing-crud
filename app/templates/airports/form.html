@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ "New airport" if mode == "new" else "Edit airport" }}</h1>
+<form method="post">
+  {% if mode == "new" %}
+  <label>Airport Code * (3 letters, for example PPS)
+    <input name="airport_code" value="{{ a.get('airport_code') or '' }}" maxlength="3">
+  </label>
+  {% else %}
+  <label>Airport Code (cannot be changed)
+    <input value="{{ a.get('airport_code') }}" disabled>
+  </label>
+  {% endif %}
+  <label>Airport Name *
+    <input name="airport_name" value="{{ a.get('airport_name') or '' }}" maxlength="120">
+  </label>
+  <label>Location *
+    <input name="location" value="{{ a.get('location') or '' }}" maxlength="120">
+  </label>
+  <label>Other Details
+    <input name="other_details" value="{{ a.get('other_details') or '' }}" maxlength="255">
+  </label>
+  <p>
+    <button type="submit">Save</button>
+    <a href="{{ url_for('airports.list_airports') }}">Cancel</a>
+  </p>
+</form>
+{% endblock %}

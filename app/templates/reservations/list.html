@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Reservations</h1>
+<form method="get">
+  <input name="q" value="{{ q }}" placeholder="Search reservation ID or passenger name" style="width:300px">
+  <select name="status" style="padding:6px">
+    <option value="">All statuses</option>
+    {% for s in statuses %}
+    <option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Search</button>
+  <a href="{{ url_for('reservations.create') }}">+ New reservation</a>
+</form>
+<br>
+<table>
+  <tr><th>ID</th><th>Passenger</th><th>Agent</th><th>Status</th><th>Ticket</th><th>Class</th>
+      <th>Party</th><th>Created (UTC)</th><th>Legs</th><th>Payments</th><th>Actions</th></tr>
+  {% for r in reservations %}
+  <tr>
+    <td>{{ r.reservation_id }}</td>
+    <td>{{ r.passenger_name }}</td>
+    <td>{{ r.agent_name }}</td>
+    <td>{{ r.reservation_status_code }}</td>
+    <td>{{ r.ticket_type_code }}</td>
+    <td>{{ r.travel_class_code }}</td>
+    <td>{{ r.party_size }}</td>
+    <td>{{ r.created_at_utc }}</td>
+    <td>{{ r.legs }}</td>
+    <td>{{ r.payments }}</td>
+    <td>
+      <a href="{{ url_for('reservations.detail', rid=r.reservation_id) }}">View</a>
+      <a href="{{ url_for('reservations.edit', rid=r.reservation_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('reservations.delete', rid=r.reservation_id) }}"
+            style="display:inline" onsubmit="return confirm('Delete this reservation?')">
+        <button type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="11">No reservations found.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

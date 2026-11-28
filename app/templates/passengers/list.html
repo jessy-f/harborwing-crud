@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Passengers</h1>
+<form method="get">
+  <input name="q" value="{{ q }}" placeholder="Search name or email" style="width:300px">
+  <button type="submit">Search</button>
+  <a href="{{ url_for('passengers.create') }}">+ New passenger</a>
+</form>
+<br>
+<table>
+  <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Country</th><th>Actions</th></tr>
+  {% for p in passengers %}
+  <tr>
+    <td>{{ p.passenger_id }}</td>
+    <td>{{ p.first_name }} {{ p.last_name }}</td>
+    <td>{{ p.email_address }}</td>
+    <td>{{ p.phone_number }}</td>
+    <td>{{ p.country }}</td>
+    <td>
+      <a href="{{ url_for('passengers.edit', pid=p.passenger_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('passengers.delete', pid=p.passenger_id) }}"
+            style="display:inline" onsubmit="return confirm('Delete this passenger?')">
+        <button type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">No passengers found.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

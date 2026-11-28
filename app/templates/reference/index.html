@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Reference records</h1>
+<p>These records are maintained through the midterm seed script, so they are view-only here.</p>
+
+<h2>Reference codes</h2>
+<p>These are externally managed values. They are stored as plain codes with no foreign keys.</p>
+<table>
+  <tr><th>Type</th><th>Allowed values</th></tr>
+  {% for label, values in reference_codes %}
+  <tr><td>{{ label }}</td><td>{{ values|join(', ') }}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Calendar ({{ total }} dates in the table)</h2>
+<form method="get">
+  <label style="display:inline">Month
+    <input type="month" name="month" value="{{ month }}" style="width:auto;padding:5px">
+  </label>
+  <label style="display:inline;margin-left:12px">
+    <input type="checkbox" name="business" value="1" {% if business_only %}checked{% endif %}
+           style="width:auto"> Business days only
+  </label>
+  <button type="submit">Filter</button>
+  <a href="{{ url_for('reference.index') }}">Reset</a>
+</form>
+<p>Showing {{ days|length }} date(s) (up to 500).</p>
+<table>
+  <tr><th>Date</th><th>Day of month</th><th>Business day</th></tr>
+  {% for d in days %}
+  <tr>
+    <td>{{ d.calendar_date }}</td>
+    <td>{{ d.day_of_month }}</td>
+    <td>{{ 'Yes' if d.is_business_day else 'No' }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="3">No calendar dates found.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

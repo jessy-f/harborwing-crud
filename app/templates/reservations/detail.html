@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Reservation #{{ r.reservation_id }}</h1>
+<p>
+  <a href="{{ url_for('reservations.edit', rid=r.reservation_id) }}">Edit reservation</a> |
+  <a href="{{ url_for('reservations.list_reservations') }}">Back to list</a>
+</p>
+
+<h2>Booking</h2>
+<table>
+  <tr><th>Status</th><td>{{ r.reservation_status_code }}</td></tr>
+  <tr><th>Ticket type</th><td>{{ r.ticket_type_code }}</td></tr>
+  <tr><th>Travel class</th><td>{{ r.travel_class_code }}</td></tr>
+  <tr><th>Party size</th><td>{{ r.party_size }}</td></tr>
+  <tr><th>Created (UTC)</th><td>{{ r.created_at_utc }}</td></tr>
+</table>
+
+<h2>Passenger</h2>
+<table>
+  <tr><th>Name</th><td>{{ r.first_name }} {{ r.second_name or '' }} {{ r.last_name }}</td></tr>
+  <tr><th>Email</th><td>{{ r.email_address }}</td></tr>
+  <tr><th>Phone</th><td>{{ r.phone_number }}</td></tr>
+  <tr><th>Location</th><td>{{ r.city }}, {{ r.country }}</td></tr>
+</table>
+
+<h2>Booking agent</h2>
+<table>
+  <tr><th>Agent</th><td>{{ r.agent_name or 'Direct booking' }}</td></tr>
+  {% if r.agent_name %}<tr><th>Details</th><td>{{ r.agent_details or '' }}</td></tr>{% endif %}
+</table>
+
+<h2>Flight legs ({{ legs|length }})</h2>
+<table>
+  <tr><th>Leg</th><th>Flight</th><th>Route</th><th>Scheduled departure (UTC)</th>
+      <th>Actual departure</th><th>Actual arrival</th><th>Action</th></tr>
+  {% for l in legs %}
+  <tr>
+    <td>{{ l.leg_id }}</td>
+    <td>{{ l.flight_number }}</td>
+    <td>{{ l.origin_airport_code }} &rarr; {{ l.destination_airport_code }}</td>
+    <td>{{ l.scheduled_departure_utc }}</td>
+    <td>{{ l.actual_departure_utc or '' }}</td>
+    <td>{{ l.actual_arrival_utc or '' }}</td>
+    <td>
+      <form method="post"
+            action="{{ url_for('reservations.remove_leg', rid=r.reservation_id, leg_id=l.leg_id) }}"
+            onsubmit="return confirm('Remove this link? The flight leg itself will not be deleted.')">
+        <button type="submit">Remove link</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7">No flight legs linked yet.</td></tr>
+  {% endfor %}
+</table>
+<form method="post" action="{{ url_for('reservations.add_leg', rid=r.reservation_id) }}"
+      style="margin-top:10px">
+  <select name="leg_id" style="padding:6px">
+    <option value="">-- choose a flight leg to add --</option>
+    {% for l in available_legs %}
+    <option value="{{ l.leg_id }}">Leg {{ l.leg_id }}: {{ l.flight_number }}
+      ({{ l.origin_airport_code }} &rarr; {{ l.destination_airport_code }})</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Add leg</button>
+</form>
+
+<h2>Payments ({{ payments|length }})</h2>
+<table>
+  <tr><th>Payment</th><th>Status</th><th>Date</th><th>Amount</th><th>Action</th></tr>
+  {% for p in payments %}
+  <tr>
+    <td>{{ p.payment_id }}</td>
+    <td>{{ p.payment_status_code }}</td>
+    <td>{{ p.payment_date }}</td>
+    <td>{{ p.payment_amount }}</td>
+    <td>
+      <form method="post"
+            action="{{ url_for('reservations.remove_payment', rid=r.reservation_id, payment_id=p.payment_id) }}"
+            onsubmit="return confirm('Remove this link? The payment itself will not be deleted.')">
+        <button type="submit">Remove link</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5">No payments linked yet.</td></tr>
+  {% endfor %}
+</table>
+<p><strong>Total paid (PAID payments only): {{ total_paid }}</strong></p>
+
+<h3>Link an existing payment</h3>
+<form method="post" action="{{ url_for('reservations.add_payment', rid=r.reservation_id) }}">
+  <select name="payment_id" style="padding:6px">
+    <option value="">-- choose a payment to link --</option>
+    {% for p in available_payments %}
+    <option value="{{ p.payment_id }}">Payment {{ p.payment_id }}: {{ p.payment_status_code }},
+      {{ p.payment_date }}, {{ p.payment_amount }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Link payment</button>
+</form>
+
+<h3>Create and link a new payment</h3>
+<form method="post" action="{{ url_for('reservations.create_and_link_payment', rid=r.reservation_id) }}">
+  <select name="payment_status_code" style="padding:6px">
+    <option value="">-- status --</option>
+    {% for s in payment_statuses %}
+    <option value="{{ s }}">{{ s }}</option>
+    {% endfor %}
+  </select>
+  <input type="date" name="payment_date" style="width:auto;padding:5px">
+  <input type="number" step="0.01" min="0.01" name="payment_amount" placeholder="Amount"
+         style="width:140px;padding:5px">
+  <button type="submit">Create and link</button>
+</form>
+{% endblock %}

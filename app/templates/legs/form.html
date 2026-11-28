@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ "New flight leg" if mode == "new" else "Edit flight leg" }}</h1>
+<form method="post">
+  <label>Flight Schedule *
+    <select name="flight_number" style="width:100%;padding:6px">
+      <option value="">-- choose --</option>
+      {% for s in schedules %}
+      <option value="{{ s.flight_number }}" {% if leg.get('flight_number') == s.flight_number %}selected{% endif %}>
+        {{ s.flight_number }} ({{ s.origin_airport_code }} &rarr; {{ s.destination_airport_code }})</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Origin Airport *
+    <select name="origin_airport_code" style="width:100%;padding:6px">
+      <option value="">-- choose --</option>
+      {% for a in airports %}
+      <option value="{{ a.airport_code }}" {% if leg.get('origin_airport_code') == a.airport_code %}selected{% endif %}>
+        {{ a.airport_code }} - {{ a.airport_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Destination Airport *
+    <select name="destination_airport_code" style="width:100%;padding:6px">
+      <option value="">-- choose --</option>
+      {% for a in airports %}
+      <option value="{{ a.airport_code }}" {% if leg.get('destination_airport_code') == a.airport_code %}selected{% endif %}>
+        {{ a.airport_code }} - {{ a.airport_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Actual Departure (UTC, optional)
+    <input type="datetime-local" name="actual_departure_utc"
+           value="{{ leg.get('actual_departure_utc') or '' }}">
+  </label>
+  <label>Actual Arrival (UTC, optional)
+    <input type="datetime-local" name="actual_arrival_utc"
+           value="{{ leg.get('actual_arrival_utc') or '' }}">
+  </label>
+  <p>
+    <button type="submit">Save</button>
+    <a href="{{ url_for('legs.list_legs') }}">Cancel</a>
+  </p>
+</form>
+{% endblock %}

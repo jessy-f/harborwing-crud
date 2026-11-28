@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Booking Agents</h1>
+<form method="get">
+  <input name="q" value="{{ q }}" placeholder="Search agent name" style="width:300px">
+  <button type="submit">Search</button>
+  <a href="{{ url_for('agents.create') }}">+ New agent</a>
+</form>
+<br>
+<table>
+  <tr><th>ID</th><th>Name</th><th>Details</th><th>Reservations</th><th>Actions</th></tr>
+  {% for a in agents %}
+  <tr>
+    <td>{{ a.agent_id }}</td>
+    <td>{{ a.agent_name }}</td>
+    <td>{{ a.other_details or '' }}</td>
+    <td>{{ a.reservations }}</td>
+    <td>
+      <a href="{{ url_for('agents.edit', aid=a.agent_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('agents.delete', aid=a.agent_id) }}"
+            style="display:inline" onsubmit="return confirm('Delete this agent?')">
+        <button type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5">No agents found.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

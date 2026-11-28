@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Airports</h1>
+<form method="get">
+  <input name="q" value="{{ q }}" placeholder="Search code, name, or location" style="width:300px">
+  <button type="submit">Search</button>
+  <a href="{{ url_for('airports.create') }}">+ New airport</a>
+</form>
+<br>
+<table>
+  <tr><th>Code</th><th>Name</th><th>Location</th><th>Details</th><th>Schedules</th><th>Actions</th></tr>
+  {% for a in airports %}
+  <tr>
+    <td>{{ a.airport_code }}</td>
+    <td>{{ a.airport_name }}</td>
+    <td>{{ a.location }}</td>
+    <td>{{ a.other_details or '' }}</td>
+    <td>{{ a.schedules }}</td>
+    <td>
+      <a href="{{ url_for('airports.edit', code=a.airport_code) }}">Edit</a>
+      <form method="post" action="{{ url_for('airports.delete', code=a.airport_code) }}"
+            style="display:inline" onsubmit="return confirm('Delete this airport?')">
+        <button type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">No airports found.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

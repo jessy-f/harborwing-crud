@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Flight Costs</h1>
+<form method="get">
+  <input name="q" value="{{ q }}" placeholder="Search flight number" style="width:300px">
+  <button type="submit">Search</button>
+  <a href="{{ url_for('costs.create') }}">+ New cost</a>
+</form>
+<br>
+<table>
+  <tr><th>Flight</th><th>Aircraft</th><th>Valid from</th><th>Valid to</th>
+      <th>Cost</th><th>Actions</th></tr>
+  {% for c in costs %}
+  <tr>
+    <td>{{ c.flight_number }}</td>
+    <td>{{ c.aircraft_type_code }}</td>
+    <td>{{ c.valid_from }}</td>
+    <td>{{ c.valid_to }}</td>
+    <td>{{ c.cost_amount }}</td>
+    <td>
+      <a href="{{ url_for('costs.edit', fn=c.flight_number, ac=c.aircraft_type_code, vf=c.valid_from.isoformat()) }}">Edit</a>
+      <form method="post"
+            action="{{ url_for('costs.delete', fn=c.flight_number, ac=c.aircraft_type_code, vf=c.valid_from.isoformat()) }}"
+            style="display:inline" onsubmit="return confirm('Delete this cost record?')">
+        <button type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">No flight costs found.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

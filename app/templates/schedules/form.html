@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ "New flight schedule" if mode == "new" else "Edit flight schedule" }}</h1>
+<form method="post">
+  {% if mode == "new" %}
+  <label>Flight Number * (letters or digits, for example HP101)
+    <input name="flight_number" value="{{ s.get('flight_number') or '' }}" maxlength="10">
+  </label>
+  {% else %}
+  <label>Flight Number (cannot be changed)
+    <input value="{{ s.get('flight_number') }}" disabled>
+  </label>
+  {% endif %}
+
+  <label>Airline *
+    <select name="airline_code" style="width:100%;padding:6px">
+      <option value="">-- choose --</option>
+      {% for c in airlines %}
+      <option value="{{ c }}" {% if s.get('airline_code') == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Aircraft Type *
+    <select name="aircraft_type_code" style="width:100%;padding:6px">
+      <option value="">-- choose --</option>
+      {% for c in aircraft %}
+      <option value="{{ c }}" {% if s.get('aircraft_type_code') == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Origin Airport *
+    <select name="origin_airport_code" style="width:100%;padding:6px">
+      <option value="">-- choose --</option>
+      {% for a in airports %}
+      <option value="{{ a.airport_code }}" {% if s.get('origin_airport_code') == a.airport_code %}selected{% endif %}>
+        {{ a.airport_code }} - {{ a.airport_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Destination Airport *
+    <select name="destination_airport_code" style="width:100%;padding:6px">
+      <option value="">-- choose --</option>
+      {% for a in airports %}
+      <option value="{{ a.airport_code }}" {% if s.get('destination_airport_code') == a.airport_code %}selected{% endif %}>
+        {{ a.airport_code }} - {{ a.airport_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Scheduled Departure (UTC) *
+    <input type="datetime-local" name="scheduled_departure_utc"
+           value="{{ s.get('scheduled_departure_utc') or '' }}">
+  </label>
+  <label>Scheduled Arrival (UTC) *
+    <input type="datetime-local" name="scheduled_arrival_utc"
+           value="{{ s.get('scheduled_arrival_utc') or '' }}">
+  </label>
+  <p>
+    <button type="submit">Save</button>
+    <a href="{{ url_for('schedules.list_schedules') }}">Cancel</a>
+  </p>
+</form>
+{% endblock %}

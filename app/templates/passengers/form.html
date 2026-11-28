@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ "New passenger" if mode == "new" else "Edit passenger" }}</h1>
+<form method="post">
+  {% for f in fields %}
+  <label>{{ f.replace("_", " ").title() }}{% if f in required %} *{% endif %}
+    <input name="{{ f }}" value="{{ p.get(f) or '' }}" maxlength="{{ max_len[f] }}">
+  </label>
+  {% endfor %}
+  <p>
+    <button type="submit">Save</button>
+    <a href="{{ url_for('passengers.list_passengers') }}">Cancel</a>
+  </p>
+</form>
+{% endblock %}

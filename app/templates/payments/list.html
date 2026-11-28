@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Payments</h1>
+<form method="get">
+  <select name="status" style="padding:6px">
+    <option value="">All statuses</option>
+    {% for s in statuses %}
+    <option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filter</button>
+  <a href="{{ url_for('payments.create') }}">+ New payment</a>
+</form>
+<br>
+<table>
+  <tr><th>ID</th><th>Status</th><th>Date</th><th>Amount</th><th>Reservations</th><th>Actions</th></tr>
+  {% for p in payments %}
+  <tr>
+    <td>{{ p.payment_id }}</td>
+    <td>{{ p.payment_status_code }}</td>
+    <td>{{ p.payment_date }}</td>
+    <td>{{ p.payment_amount }}</td>
+    <td>{{ p.reservations }}</td>
+    <td>
+      <a href="{{ url_for('payments.edit', pid=p.payment_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('payments.delete', pid=p.payment_id) }}"
+            style="display:inline" onsubmit="return confirm('Delete this payment?')">
+        <button type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">No payments found.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

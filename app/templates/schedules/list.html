@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Flight Schedules</h1>
+<form method="get">
+  <input name="q" value="{{ q }}" placeholder="Search flight number or airport code" style="width:300px">
+  <button type="submit">Search</button>
+  <a href="{{ url_for('schedules.create') }}">+ New schedule</a>
+</form>
+<p>All times are in UTC.</p>
+<table>
+  <tr><th>Flight</th><th>Airline</th><th>Aircraft</th><th>Route</th>
+      <th>Departure</th><th>Arrival</th><th>Legs</th><th>Costs</th><th>Actions</th></tr>
+  {% for s in schedules %}
+  <tr>
+    <td>{{ s.flight_number }}</td>
+    <td>{{ s.airline_code }}</td>
+    <td>{{ s.aircraft_type_code }}</td>
+    <td>{{ s.origin_airport_code }} &rarr; {{ s.destination_airport_code }}</td>
+    <td>{{ s.scheduled_departure_utc }}</td>
+    <td>{{ s.scheduled_arrival_utc }}</td>
+    <td>{{ s.legs }}</td>
+    <td>{{ s.costs }}</td>
+    <td>
+      <a href="{{ url_for('schedules.edit', fn=s.flight_number) }}">Edit</a>
+      <form method="post" action="{{ url_for('schedules.delete', fn=s.flight_number) }}"
+            style="display:inline" onsubmit="return confirm('Delete this flight schedule?')">
+        <button type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="9">No flight schedules found.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

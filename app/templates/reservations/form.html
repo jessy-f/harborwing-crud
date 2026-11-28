@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ "New reservation" if mode == "new" else "Edit reservation #" ~ r.get('reservation_id') }}</h1>
+<form method="post">
+  <label>Passenger *
+    <select name="passenger_id" style="width:100%;padding:6px">
+      <option value="">-- choose --</option>
+      {% for p in passengers %}
+      <option value="{{ p.passenger_id }}" {% if r.get('passenger_id')|string == p.passenger_id|string %}selected{% endif %}>
+        {{ p.last_name }}, {{ p.first_name }} ({{ p.email_address }})</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Booking Agent (leave blank for a direct booking)
+    <select name="agent_id" style="width:100%;padding:6px">
+      <option value="">-- direct booking --</option>
+      {% for a in agents %}
+      <option value="{{ a.agent_id }}" {% if r.get('agent_id')|string == a.agent_id|string %}selected{% endif %}>
+        {{ a.agent_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Status *
+    <select name="reservation_status_code" style="width:100%;padding:6px">
+      <option value="">-- choose --</option>
+      {% for s in statuses %}
+      <option value="{{ s }}" {% if r.get('reservation_status_code') == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Ticket Type *
+    <select name="ticket_type_code" style="width:100%;padding:6px">
+      <option value="">-- choose --</option>
+      {% for t in tickets %}
+      <option value="{{ t }}" {% if r.get('ticket_type_code') == t %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Travel Class *
+    <select name="travel_class_code" style="width:100%;padding:6px">
+      <option value="">-- choose --</option>
+      {% for c in classes %}
+      <option value="{{ c }}" {% if r.get('travel_class_code') == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Party Size *
+    <input type="number" name="party_size" min="1" max="500" value="{{ r.get('party_size') or '' }}">
+  </label>
+  <p>
+    <button type="submit">Save</button>
+    <a href="{{ url_for('reservations.list_reservations') }}">Cancel</a>
+  </p>
+</form>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ "New payment" if mode == "new" else "Edit payment" }}</h1>
+<form method="post">
+  <label>Status *
+    <select name="payment_status_code" style="width:100%;padding:6px">
+      <option value="">-- choose --</option>
+      {% for s in statuses %}
+      <option value="{{ s }}" {% if p.get('payment_status_code') == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Payment Date *
+    <input type="date" name="payment_date" value="{{ p.get('payment_date') or '' }}">
+  </label>
+  <label>Amount *
+    <input type="number" step="0.01" min="0.01" name="payment_amount"
+           value="{{ p.get('payment_amount') or '' }}">
+  </label>
+  <p>
+    <button type="submit">Save</button>
+    <a href="{{ url_for('payments.list_payments') }}">Cancel</a>
+  </p>
+</form>
+{% endblock %}

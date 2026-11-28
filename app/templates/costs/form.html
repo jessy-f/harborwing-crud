@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ "New flight cost" if mode == "new" else "Edit flight cost" }}</h1>
+{% if cal and cal.lo %}
+<p>Dates must exist in the calendar table ({{ cal.lo }} to {{ cal.hi }}).</p>
+{% endif %}
+<form method="post">
+  {% if mode == "new" %}
+  <label>Flight Number *
+    <select name="flight_number" style="width:100%;padding:6px">
+      <option value="">-- choose --</option>
+      {% for f in flights %}
+      <option value="{{ f }}" {% if c.get('flight_number') == f %}selected{% endif %}>{{ f }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Aircraft Type *
+    <select name="aircraft_type_code" style="width:100%;padding:6px">
+      <option value="">-- choose --</option>
+      {% for a in aircraft %}
+      <option value="{{ a }}" {% if c.get('aircraft_type_code') == a %}selected{% endif %}>{{ a }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Valid From *
+    <input type="date" name="valid_from" value="{{ c.get('valid_from') or '' }}">
+  </label>
+  {% else %}
+  <label>Flight Number (cannot be changed)
+    <input value="{{ c.get('flight_number') }}" disabled>
+  </label>
+  <label>Aircraft Type (cannot be changed)
+    <input value="{{ c.get('aircraft_type_code') }}" disabled>
+  </label>
+  <label>Valid From (cannot be changed)
+    <input value="{{ c.get('valid_from') }}" disabled>
+  </label>
+  {% endif %}
+  <label>Valid To *
+    <input type="date" name="valid_to" value="{{ c.get('valid_to') or '' }}">
+  </label>
+  <label>Cost Amount *
+    <input type="number" step="0.01" min="0" name="cost_amount"
+           value="{{ c.get('cost_amount') if c.get('cost_amount') is not none else '' }}">
+  </label>
+  <p>
+    <button type="submit">Save</button>
+    <a href="{{ url_for('costs.list_costs') }}">Cancel</a>
+  </p>
+</form>
+{% endblock %}

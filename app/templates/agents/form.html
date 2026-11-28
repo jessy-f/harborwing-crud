@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ "New agent" if mode == "new" else "Edit agent" }}</h1>
+<form method="post">
+  <label>Agent Name *
+    <input name="agent_name" value="{{ a.get('agent_name') or '' }}" maxlength="100">
+  </label>
+  <label>Other Details
+    <input name="other_details" value="{{ a.get('other_details') or '' }}" maxlength="255">
+  </label>
+  <p>
+    <button type="submit">Save</button>
+    <a href="{{ url_for('agents.list_agents') }}">Cancel</a>
+  </p>
+</form>
+{% endblock %}

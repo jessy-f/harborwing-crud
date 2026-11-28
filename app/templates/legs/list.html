@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Flight Legs</h1>
+<form method="get">
+  <input name="q" value="{{ q }}" placeholder="Search leg ID, flight, or airport" style="width:300px">
+  <button type="submit">Search</button>
+  <a href="{{ url_for('legs.create') }}">+ New leg</a>
+</form>
+<p>All times are in UTC. A blank time means the flight has not operated yet.</p>
+<table>
+  <tr><th>Leg</th><th>Flight</th><th>Route</th><th>Actual departure</th>
+      <th>Actual arrival</th><th>Reservations</th><th>Actions</th></tr>
+  {% for l in legs %}
+  <tr>
+    <td>{{ l.leg_id }}</td>
+    <td>{{ l.flight_number }}</td>
+    <td>{{ l.origin_airport_code }} &rarr; {{ l.destination_airport_code }}</td>
+    <td>{{ l.actual_departure_utc or '' }}</td>
+    <td>{{ l.actual_arrival_utc or '' }}</td>
+    <td>{{ l.reservations }}</td>
+    <td>
+      <a href="{{ url_for('legs.edit', lid=l.leg_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('legs.delete', lid=l.leg_id) }}"
+            style="display:inline" onsubmit="return confirm('Delete this flight leg?')">
+        <button type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7">No flight legs found.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
