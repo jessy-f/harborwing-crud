@@ -12,7 +12,7 @@ This is **Project 2 (IT8 take-home drill 2)**. It uses the database from Project
 |---|---|
 | Midterm repository | https://github.com/jessy-f/harborwing-air |
 | Database name | `harborwing_air` |
-| Database version used | Midterm commit `[FILL IN: run "git rev-parse --short HEAD" inside your harborwing-air folder and paste the result]` |
+| Database version used | Midterm commit `93d7b6c` |
 | MySQL version | 8.0.16 or newer (the schema uses `CHECK` constraints) |
 | Schema changes made by this app | **None.** The app works with the midterm schema exactly as it is. |
 
@@ -76,7 +76,7 @@ The dependencies are Flask, mysql-connector-python, and python-dotenv (listed in
 3. Run the midterm seed script from the repository's `seed` folder to fill the tables with the synthetic dataset:
 
    ```
-   python seed/[FILL IN: your seed script file name]
+   python seed/seed_data.py
    ```
 
    The seed script may need its own database settings. See the midterm README for details.
